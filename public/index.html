@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Airbnb Listing Search</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <main class="page">
+      <header class="intro">
+        <p class="eyebrow">Real stays, easy to find</p>
+        <h1>Find your next stay</h1>
+        <p>Search a city or neighborhood to explore Airbnb listings.</p>
+      </header>
+
+      <form id="search-form" class="search-form">
+        <label for="search">City or neighborhood</label>
+        <div class="search-row">
+          <input id="search" name="q" type="search" placeholder="Try Porto or Brooklyn" autocomplete="off">
+          <button type="submit">Search</button>
+        </div>
+      </form>
+
+      <p id="status" class="status" role="status" aria-live="polite">Search a city or neighborhood to get started.</p>
+      <section id="results" class="results" aria-label="Matching listings"></section>
+    </main>
+  </body>
+</html>
