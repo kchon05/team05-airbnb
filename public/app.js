@@ -4,6 +4,10 @@ const homeTripCodeInput = document.querySelector('#home-trip-code');
 const searchInput = document.querySelector('#search');
 const statusMessage = document.querySelector('#status');
 const results = document.querySelector('#results');
+const searchStatsButton = document.querySelector('#run-search-stats');
+const searchStatsStatus = document.querySelector('#search-stats-status');
+const searchStatsResults = document.querySelector('#search-stats-results');
+const searchStatsSummary = document.querySelector('#search-stats-summary');
 const tripDialog = document.querySelector('#trip-dialog');
 const createTripSection = document.querySelector('#create-trip-section');
 const createTripForm = document.querySelector('#create-trip-form');
@@ -315,6 +319,49 @@ form.addEventListener('submit', async event => {
     results.replaceChildren(...data.map(createListingCard));
   } catch (error) {
     statusMessage.textContent = error.message || 'Could not load listings. Please try again.';
+  }
+});
+
+searchStatsButton.addEventListener('click', async () => {
+  const query = searchInput.value.trim() || 'Porto';
+  searchStatsButton.disabled = true;
+  searchStatsStatus.textContent = `Comparing the database search for “${query}”…`;
+  searchStatsSummary.textContent = '';
+
+  try {
+    const response = await fetch(`/api/search-stats?q=${encodeURIComponent(query)}`);
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.error || 'Could not compare search performance.');
+    }
+
+    const rows = [
+      ['Winning plan stage', data.before.stage, data.after.stage],
+      ['Documents examined', data.before.totalDocsExamined, data.after.totalDocsExamined],
+      ['Index keys examined', data.before.totalKeysExamined, data.after.totalKeysExamined],
+      ['Results returned', data.before.nReturned, data.after.nReturned],
+      ['Execution time (ms)', data.before.executionTimeMillis, data.after.executionTimeMillis]
+    ];
+    searchStatsResults.replaceChildren(...rows.map(([label, before, after]) => {
+      const row = document.createElement('tr');
+      const heading = document.createElement('th');
+      heading.scope = 'row';
+      heading.textContent = label;
+      const beforeCell = document.createElement('td');
+      beforeCell.textContent = Number.isFinite(before) ? before.toLocaleString() : before;
+      const afterCell = document.createElement('td');
+      afterCell.textContent = Number.isFinite(after) ? after.toLocaleString() : after;
+      row.append(heading, beforeCell, afterCell);
+      return row;
+    }));
+    searchStatsStatus.textContent = `Live database comparison for “${data.query}”.`;
+    searchStatsSummary.textContent =
+      `Examined ${data.before.totalDocsExamined.toLocaleString()} documents before, ` +
+      `${data.after.totalDocsExamined.toLocaleString()} after.`;
+  } catch (error) {
+    searchStatsStatus.textContent = error.message || 'Could not compare search performance.';
+  } finally {
+    searchStatsButton.disabled = false;
   }
 });
 

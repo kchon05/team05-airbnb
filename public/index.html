@@ -23,6 +23,34 @@
         </div>
       </form>
 
+      <section class="search-performance" aria-labelledby="search-performance-title">
+        <div class="performance-heading">
+          <div>
+            <h2 id="search-performance-title">Search performance</h2>
+            <p>Compare the real database query before and after its index.</p>
+          </div>
+          <button id="run-search-stats" type="button">Run comparison</button>
+        </div>
+        <p id="search-stats-status" class="performance-status" role="status" aria-live="polite">
+          Choose a search above or run the example search for Porto.
+        </p>
+        <div class="performance-table-wrap">
+          <table class="performance-table">
+            <thead>
+              <tr><th scope="col">Measure</th><th scope="col">Before</th><th scope="col">After</th></tr>
+            </thead>
+            <tbody id="search-stats-results">
+              <tr><th scope="row">Winning plan stage</th><td>—</td><td>—</td></tr>
+              <tr><th scope="row">Documents examined</th><td>—</td><td>—</td></tr>
+              <tr><th scope="row">Index keys examined</th><td>—</td><td>—</td></tr>
+              <tr><th scope="row">Results returned</th><td>—</td><td>—</td></tr>
+              <tr><th scope="row">Execution time (ms)</th><td>—</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p id="search-stats-summary" class="performance-summary"></p>
+      </section>
+
       <section class="home-join" aria-labelledby="home-join-title">
         <div>
           <h2 id="home-join-title">Already have a trip code?</h2>

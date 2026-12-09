@@ -4,6 +4,16 @@ const express = require('express');
 const { MongoClient } = require('mongodb');
 const { randomBytes, randomUUID } = require('crypto');
 const path = require('path');
+const {
+  buildSearchFilter,
+  compareSearchIndex,
+  ensureListingsCopy,
+  ensureSearchIndex,
+  getListingsCollection,
+  searchLimit,
+  searchProjection,
+  searchSort
+} = require('./scripts/index-demo');
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -18,6 +28,7 @@ if (!mongoUri || !databaseName || !team || !/^[a-zA-Z0-9_-]+$/.test(team)) {
 
 const client = new MongoClient(mongoUri, { serverSelectionTimeoutMS: 10000 });
 const trips = () => client.db(appDatabaseName).collection(`${team}_group_trips`);
+const listings = () => getListingsCollection(client);
 
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.json({ limit: '20kb' }));
@@ -28,31 +39,17 @@ app.get('/api/listings', async (req, res, next) => {
     return res.json([]);
   }
 
-  const escapedSearch = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const matchingAddress = new RegExp(escapedSearch, 'i');
-
   try {
-    const listings = await client.db(databaseName).collection('listingsAndReviews')
-      .find({
-        $or: [
-          { 'address.market': matchingAddress },
-          { 'address.suburb': matchingAddress },
-          { 'address.government_area': matchingAddress }
-        ]
-      }, {
-        projection: {
-          name: 1,
-          price: 1,
-          images: 1,
-          address: 1,
-          review_scores: 1
-        }
-      })
-      .sort({ 'review_scores.review_scores_rating': -1 })
-      .limit(24)
+    if (search.length > 80) {
+      return res.status(400).json({ error: 'Search must be 80 characters or fewer.' });
+    }
+    const results = await listings()
+      .find(buildSearchFilter(search), { projection: searchProjection })
+      .sort(searchSort)
+      .limit(searchLimit)
       .toArray();
 
-    res.json(listings.map(listing => ({
+    res.json(results.map(listing => ({
       id: listing._id.toString(),
       name: listing.name || 'Unnamed listing',
       price: listing.price ? Number(listing.price.toString()) : null,
@@ -61,6 +58,21 @@ app.get('/api/listings', async (req, res, next) => {
       neighborhood: listing.address?.suburb || listing.address?.government_area || '',
       rating: listing.review_scores?.review_scores_rating ?? null
     })));
+  } catch (error) {
+    next(error);
+  }
+});
+
+app.get('/api/search-stats', async (req, res, next) => {
+  const search = typeof req.query.q === 'string' ? req.query.q.trim() : 'Porto';
+  if (!search || search.length > 80) {
+    return res.status(400).json({ error: 'Enter a search term up to 80 characters.' });
+  }
+
+  try {
+    const collection = await ensureListingsCopy(client);
+    const comparison = await compareSearchIndex(collection, search);
+    res.json(comparison);
   } catch (error) {
     next(error);
   }
@@ -156,7 +168,7 @@ app.post('/api/trips', async (req, res, next) => {
   }
 
   try {
-    const listing = await client.db(databaseName).collection('listingsAndReviews').findOne(
+    const listing = await listings().findOne(
       { _id: listingId },
       { projection: { name: 1, price: 1 } }
     );
@@ -293,6 +305,8 @@ app.use((error, req, res, next) => {
 
 async function start() {
   await client.connect();
+  const listingCollection = await ensureListingsCopy(client);
+  await ensureSearchIndex(listingCollection);
   await trips().createIndex({ code: 1 }, { unique: true });
   app.listen(port, '0.0.0.0', () => {
     const codespace = process.env.CODESPACE_NAME;

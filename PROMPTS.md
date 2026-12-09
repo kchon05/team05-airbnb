@@ -8,3 +8,5 @@ One line per request to the AI: date, the prompt, what it did. (The agent adds t
 
 2026-12-09 — “can you make it so if you already have a join code, you can input it already on the home page instead of clicking on an indiviudal listing to then put the join code in. can you also specify better the quantity and the type of numeric room (shared 1, private 1.5) with labels, because the quantity numbers and room type look too similar” — Added a home-page trip-code form and clarified room category, guest capacity, and cost-weight labels/defaults.
 
+2026-12-09 — “Help me complete my database challenge: FAST SEARCH. Show documents examined before and after an index, add a comparison script and page panel, and verify the app search uses it.” — Added a team-owned listings copy, an indexed search query, a live before/after demo, and documentation for the results.
+

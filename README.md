@@ -58,3 +58,19 @@ Pick one and show it working:
 - When a number looks wrong, ask the agent which query produced it, then check it yourself.
 - Commit and sync often, so teammates get your work and you get theirs. Split work by feature.
 - Replace this README's top with your app's name, a one-line pitch, a screenshot, and your video link. That's your portfolio page.
+
+## Database challenge: fast search
+
+The original search filtered the shared listing fields `address.market`, `address.suburb`, and `address.government_area` with a case-insensitive substring regex, sorted by `review_scores.review_scores_rating` descending, and had no price filter. An unanchored substring regex cannot efficiently use a normal MongoDB index, so the app now copies only the fields it needs from `sample_airbnb.listingsAndReviews` into the team's `APP_DB` collection (`team05_listings` for this checkout). The shared sample collection and other teams' collections are not modified. Search now uses a case-insensitive prefix match on a normalized `searchLocations` array built from those same three fields, with the same rating sort and 24-result limit.
+
+The `team05_search_location_rating` compound index puts the normalized location values first, so MongoDB can narrow the prefix search before reading the rating field used for sorting. Run `node scripts/index-demo.js Porto` to print the live before/after comparison, or use the **Search performance** panel. Recorded results for the example search **Porto**:
+
+| Measure | Before index | After index |
+|---|---:|---:|
+| Winning plan stage | COLLSCAN | IXSCAN |
+| Documents examined | 5,555 | 24 |
+| Index keys examined | 0 | 555 |
+| Results returned | 24 | 24 |
+| Execution time (ms) | 8 | 2 |
+
+`totalDocsExamined` counts listing documents MongoDB had to inspect; `totalKeysExamined` counts index entries it scanned. `nReturned` is the number of matching listings within the 24-result limit. Times vary between runs, so compare document counts and the winning plan alongside the milliseconds.
