@@ -3,6 +3,10 @@
 Build a working web app on 5,500 real Airbnb listings (photos, prices, reviews, neighborhoods).
 You bring the idea. An AI agent writes the code. Everything runs in your browser: nothing to install, no VPN.
 
+## Current prototype: group trip planner
+
+Search for a listing and choose **Plan a group trip** to save a trip. The organizer names the rooms, sets each room's capacity and cost weight, and picks a room. Friends can enter the trip code right on the home page (or open the shared invite link), choose an open room, and join. The room editor labels capacity as **Spots (people)** and the pricing multiplier as **Cost weight (×)**. The app saves assignments in your team's `APP_DB` collection and recalculates shares from the room weights. The estimate uses the listing's nightly price times the number of nights; it does not include fees or taxes. Anyone with the trip code can view and join, so do not put private information in trip names or participant names.
+
 ## What you turn in
 
 | | Who | Due | What |
