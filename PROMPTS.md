@@ -10,3 +10,9 @@ One line per request to the AI: date, the prompt, what it did. (The agent adds t
 
 2026-12-09 — “Help me complete my database challenge: FAST SEARCH. Show documents examined before and after an index, add a comparison script and page panel, and verify the app search uses it.” — Added a team-owned listings copy, an indexed search query, a live before/after demo, and documentation for the results.
 
+2026-12-09 — “are you able to access the website?” — Verified the app and MongoDB-backed listing route are responding and started the server for browser access.
+
+2026-12-09 — “on the group trip planner, in the start a trip box, make it so the room details stay within the box/doesn't overflow out of it's section in general make sure all the elements are dynamic when adjusting the screen size can you also center the title/header so that the top section, search bar, and trip code boxes are all centered, can you also add filters and sorting to the listings” — Made planner and home layouts responsive, centered the top search and trip-code sections, and added database-backed listing filters and sorting.
+
+2026-12-09 — “for each of the listings, make sure each box/listing box is standardized, so even if the description is shorter than others, the plan a group trip button is in the same spot in every box/it'll line up with the other boxes” — Made listing cards stretch consistently and pinned each trip-planning button to the bottom of its card.
+

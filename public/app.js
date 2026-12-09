@@ -2,6 +2,9 @@ const form = document.querySelector('#search-form');
 const homeTripForm = document.querySelector('#home-trip-form');
 const homeTripCodeInput = document.querySelector('#home-trip-code');
 const searchInput = document.querySelector('#search');
+const maxPriceInput = document.querySelector('#max-price');
+const minRatingInput = document.querySelector('#min-rating');
+const sortInput = document.querySelector('#sort-by');
 const statusMessage = document.querySelector('#status');
 const results = document.querySelector('#results');
 const searchStatsButton = document.querySelector('#run-search-stats');
@@ -304,18 +307,22 @@ form.addEventListener('submit', async event => {
   results.replaceChildren();
 
   try {
-    const response = await fetch(`/api/listings?q=${encodeURIComponent(query)}`);
+    const searchParams = new URLSearchParams({ q: query, sort: sortInput.value });
+    if (maxPriceInput.value !== '') searchParams.set('maxPrice', maxPriceInput.value);
+    if (minRatingInput.value !== '0') searchParams.set('minRating', minRatingInput.value);
+    const response = await fetch(`/api/listings?${searchParams}`);
     const data = await response.json();
     if (!response.ok) {
       throw new Error(data.error || 'The search failed.');
     }
 
     if (data.length === 0) {
-      statusMessage.textContent = `No listings found for “${query}”. Try another place.`;
+      statusMessage.textContent = `No listings found for “${query}” with these filters. Try changing the filters or searching another place.`;
       return;
     }
 
-    statusMessage.textContent = `Showing ${data.length} matching listing${data.length === 1 ? '' : 's'}${data.length === 24 ? ' (up to 24)' : ''}.`;
+    const sortLabel = sortInput.selectedOptions[0].textContent.toLowerCase();
+    statusMessage.textContent = `Showing ${data.length} matching listing${data.length === 1 ? '' : 's'}${data.length === 24 ? ' (up to 24)' : ''}, sorted by ${sortLabel}.`;
     results.replaceChildren(...data.map(createListingCard));
   } catch (error) {
     statusMessage.textContent = error.message || 'Could not load listings. Please try again.';

@@ -29,6 +29,12 @@ if (!mongoUri || !databaseName || !team || !/^[a-zA-Z0-9_-]+$/.test(team)) {
 const client = new MongoClient(mongoUri, { serverSelectionTimeoutMS: 10000 });
 const trips = () => client.db(appDatabaseName).collection(`${team}_group_trips`);
 const listings = () => getListingsCollection(client);
+const listingSorts = {
+  recommended: searchSort,
+  'price-low': { price: 1, _id: 1 },
+  'price-high': { price: -1, _id: 1 },
+  rating: { 'review_scores.review_scores_rating': -1, _id: 1 }
+};
 
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.json({ limit: '20kb' }));
@@ -43,9 +49,29 @@ app.get('/api/listings', async (req, res, next) => {
     if (search.length > 80) {
       return res.status(400).json({ error: 'Search must be 80 characters or fewer.' });
     }
+    const maxPriceInput = req.query.maxPrice;
+    const maxPrice = typeof maxPriceInput === 'string' && maxPriceInput !== ''
+      ? Number(maxPriceInput)
+      : undefined;
+    const minRatingInput = req.query.minRating;
+    const minRating = typeof minRatingInput === 'string' && minRatingInput !== ''
+      ? Number(minRatingInput)
+      : 0;
+    const sort = typeof req.query.sort === 'string' ? req.query.sort : 'recommended';
+    if ((maxPriceInput !== undefined && (maxPrice === undefined || !Number.isFinite(maxPrice) || maxPrice < 0)) ||
+        !Number.isInteger(minRating) || minRating < 0 || minRating > 100 ||
+        !Object.hasOwn(listingSorts, sort)) {
+      return res.status(400).json({ error: 'Use a non-negative maximum price, a minimum rating from 0 to 100, and a valid sort order.' });
+    }
+
+    const filter = { ...buildSearchFilter(search) };
+    if (maxPrice !== undefined) filter.price = { $lte: maxPrice };
+    if (minRating > 0) {
+      filter['review_scores.review_scores_rating'] = { $gte: minRating };
+    }
     const results = await listings()
-      .find(buildSearchFilter(search), { projection: searchProjection })
-      .sort(searchSort)
+      .find(filter, { projection: searchProjection })
+      .sort(listingSorts[sort])
       .limit(searchLimit)
       .toArray();
 

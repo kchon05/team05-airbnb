@@ -63,7 +63,9 @@ Pick one and show it working:
 
 The original search filtered the shared listing fields `address.market`, `address.suburb`, and `address.government_area` with a case-insensitive substring regex, sorted by `review_scores.review_scores_rating` descending, and had no price filter. An unanchored substring regex cannot efficiently use a normal MongoDB index, so the app now copies only the fields it needs from `sample_airbnb.listingsAndReviews` into the team's `APP_DB` collection (`team05_listings` for this checkout). The shared sample collection and other teams' collections are not modified. Search now uses a case-insensitive prefix match on a normalized `searchLocations` array built from those same three fields, with the same rating sort and 24-result limit.
 
-The `team05_search_location_rating` compound index puts the normalized location values first, so MongoDB can narrow the prefix search before reading the rating field used for sorting. Run `node scripts/index-demo.js Porto` to print the live before/after comparison, or use the **Search performance** panel. Recorded results for the example search **Porto**:
+The app also lets guests set a maximum nightly price, choose a minimum rating, and sort matches by recommendation, price, or rating. These filters run in MongoDB before the 24-result limit.
+
+The `team05_search_location_rating` compound index puts the normalized location values first, so MongoDB can narrow the prefix search before reading the rating field used for the default sort. Run `node scripts/index-demo.js Porto` to print the live before/after comparison, or use the **Search performance** panel. Recorded results for the example search **Porto**:
 
 | Measure | Before index | After index |
 |---|---:|---:|
